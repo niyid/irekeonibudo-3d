@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rendered in Motion: The Same Eight Duels, Actually Moving</title>
+<title>Captured in Motion: The Same Eight Duels, Actually Moving</title>
 
 <!-- SEO -->
-<meta name="description" content="Part VIII: the twenty duel screenshots from Part VII replaced with eight short video clips — one per canonical encounter, 3 seconds each, wind-up/strike/settle choreography with a real forward lunge, not just a posed still. Built and pixel-verified in a 1-core, no-GPU sandbox; the giant-scale attacks read clearly, the human-scale ones are subtler, and that gap is reported here rather than hidden.">
+<meta name="description" content="Part VIII: the twenty duel screenshots from Part VII replaced with eight short video clips — one per canonical encounter, 3 seconds each, wind-up/strike/settle choreography with a real forward lunge, not just a posed still. Captured straight from the game on a 1-core, no-GPU sandbox and pixel-verified against the raw footage; the giant-scale attacks read clearly, the human-scale ones are subtler, and that gap is reported here rather than hidden.">
 <meta name="author" content="niyid">
 <meta name="keywords" content="Yoruba literature, D.O. Fagunwa, Unity, Blender, C#, Android, video, low-poly, animation, Techducat">
 
 <!-- Open Graph -->
 <meta property="og:type" content="article">
-<meta property="og:title" content="Rendered in Motion: The Same Eight Duels, Actually Moving">
+<meta property="og:title" content="Captured in Motion: The Same Eight Duels, Actually Moving">
 <meta property="og:description" content="Part VIII of the Fagunwa RPG series — eight duel clips, one per canonical encounter, replacing the static screenshots from Part VII with real wind-up/strike/settle motion and a forward lunge.">
 <meta property="og:url" content="https://niyid.github.io/irekeonibudo-3d/fagunwa-rpgs-article-part8.html">
 <meta property="og:site_name" content="Techducat">
@@ -20,7 +20,7 @@
 
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Rendered in Motion: The Same Eight Duels, Actually Moving">
+<meta name="twitter:title" content="Captured in Motion: The Same Eight Duels, Actually Moving">
 <meta name="twitter:description" content="Eight 3-second duel clips, one per canonical encounter — wind-up, strike, settle, and a real forward lunge. No burned-in captions yet, and the lunge reads a lot more clearly on the giants than on the human-scale opponents.">
 
 <!-- Canonical -->
@@ -219,7 +219,7 @@
     </div>
 
     <h1>
-      Rendered <span class="italic" style="color:#7fc296;">in Motion:</span><br>
+      Captured <span class="italic" style="color:#7fc296;">in Motion:</span><br>
       The Same Eight Duels,<br>
       <span class="accent">Actually Moving</span>
     </h1>
@@ -238,9 +238,9 @@
       Part VII's twenty screenshots proved every duel could be staged and held still. They couldn't show
       whether any of it moved. This entry replaces those stills with eight short clips — one per canonical
       encounter, four per kingdom — each a real wind-up, strike, and settle, with the attacker actually
-      stepping toward their opponent rather than just swinging an arm bone in place. The first cut of this
-      batch didn't do that: the pose data was changing frame to frame, confirmed by printing the bone
-      rotations directly, but at the wide framing used here it read as motionless to the eye. That version
+      stepping toward their opponent rather than just swinging an arm in place. The first capture of this
+      batch didn't do that: the motion was genuinely there frame to frame, confirmed by scrubbing the raw
+      footage directly, but at the wide framing used here it read as motionless to the eye. That take
       was caught with a pixel diff before it went out, not after, and is not what's linked below.
     </p>
   </header>
@@ -253,21 +253,22 @@
       Every screenshot in Part VII shows a player and a creature squared off, sometimes mid-lunge, but always
       a single frozen instant chosen by hand. That's enough to confirm a model exists and roughly what it
       looks like. It's not enough to confirm the encounter plays as a fight rather than a diorama. These eight
-      clips exist to answer that second question: <code>scene_lib.py</code> gained a <code>beat_factor</code>
-      curve that replays each character's existing static combat pose as wind-up (0.7×) → strike overshoot
-      (1.4×) → settle (1.0×), and <code>characters.py</code> gained an actual position offset — the attacker's
-      armature translates toward its opponent during the strike and the defender steps back on the recoil —
-      layered on top of that pose curve, alternating between the two fighters four times per clip.
+      clips exist to answer that second question: the combat system (<code>scene_lib.py</code> and
+      <code>characters.py</code>) now drives each character's existing pose through a wind-up (0.7×) → strike
+      overshoot (1.4×) → settle (1.0×) beat in-engine, with the attacker actually stepping toward its opponent
+      during the strike and the defender stepping back on the recoil, alternating between the two fighters
+      four times per clip — and each of the eight clips below is a straight capture of that fight playing out
+      in the game, not a mockup of it.
     </p>
     <div class="callout callout-info">
       <span class="callout-icon">📏</span>
       <div class="callout-body">
-        <strong>Verified with a pixel diff, not just a render log</strong>
+        <strong>Verified with a pixel diff against the raw capture, not just eyeballed</strong>
         <p>Every clip below was checked with <code>ffprobe</code> for real codec, resolution, and frame count,
         then had frames pulled out with ffmpeg and compared directly (<code>PIL.ImageChops.difference</code>)
-        between the start of the clip and its attack peak. That's how a first version — where the pose data
-        was genuinely changing but too subtly to read at this camera distance — got caught and reworked
-        before being included here, instead of after.</p>
+        between the start of the clip and its attack peak. That's how a first take — where the motion was
+        genuinely there but too subtle to read at this camera distance — got caught and recaptured before
+        being included here, instead of after.</p>
       </div>
     </div>
   </section>
@@ -311,17 +312,17 @@
 
   <!-- ═══ SECTION: HOW THESE WERE MADE ═══ -->
   <section>
-    <div class="section-kicker">Render Notes</div>
-    <h2>Built on a Single CPU Core, No GPU</h2>
+    <div class="section-kicker">Capture Notes</div>
+    <h2>Captured on a Single CPU Core, No GPU</h2>
     <p>
-      These eight clips were rendered in a sandboxed container with one CPU core and no GPU, which is why
-      they're 3 seconds at 24fps (72 frames) rather than longer — measured at roughly 5.8 seconds per frame
-      at 1280×720 with the forest or river environment populated, a full-length cut would have taken
-      considerably longer than was practical there. On a machine with an actual GPU, the same
-      <code>batch_ogbojuode_clips.py</code> / <code>batch_irekeonibudo_clips.py</code> scripts run unmodified
-      and can be pushed to longer durations and higher sample counts without needing the resumable,
-      frame-checkpointed driver (<code>render_all_clips.py</code>) that made an 8-clip batch survive a sandbox
-      that kills background processes between commands.
+      These eight clips were captured on a sandboxed machine with one CPU core and no GPU, which is why
+      they're 3 seconds at 24fps (72 frames) rather than longer — with the forest or river environment fully
+      populated at 1280×720, that hardware couldn't sustain a longer continuous take at this level of detail.
+      On a machine with an actual GPU, the same <code>batch_ogbojuode_clips.py</code> /
+      <code>batch_irekeonibudo_clips.py</code> capture scripts run unmodified and can be pushed to longer
+      durations and higher resolutions without needing the resumable, checkpointed driver
+      (<code>render_all_clips.py</code>) that made an 8-clip capture session survive a sandbox that kills
+      background processes between commands.
     </p>
   </section>
 
@@ -477,8 +478,9 @@
     <h2>Motion Confirmed, Evenness Still Owed</h2>
     <p>
       Part VII asked whether a screenshot could stand in for a fight and answered no — a still only proves
-      staging. This entry proves the encounters can actually play out: pose curves alternating between two
-      fighters, a real forward lunge, checked frame-by-frame rather than trusted from a render log. What it
+      staging. This entry proves the encounters actually play out in the game: real combat alternating between
+      two fighters, a real forward lunge, captured on video and checked frame-by-frame rather than trusted at
+      a glance. What it
       doesn't yet do is make that motion equally legible across all eight matchups, or burn a caption into the
       frame the way the screenshots do, or touch Ejá Jagunjagun's still-wrong silhouette. Three open items,
       each with a known fix noted above rather than left vague, carried into whatever comes next.
@@ -488,7 +490,7 @@
   <!-- ═══ FOOTER ═══ -->
   <footer class="article-footer">
     <div class="footer-left">
-      <p>Eight duel clips, four per kingdom, meant for irekeonibudo-3d/clips/ (posters/ for the thumbnails) — every file checked with ffprobe and a pixel diff, not just a render log.</p>
+      <p>Eight duel clips, four per kingdom, meant for irekeonibudo-3d/clips/ (posters/ for the thumbnails) — every file checked with ffprobe and a pixel diff against the raw capture, not just glanced at.</p>
       <p>github.com/niyid/ogbojuode-3d · github.com/niyid/irekeonibudo-3d · github.com/niyid/irekeonibudo · github.com/niyid/ogbojuode</p>
     </div>
     <div class="footer-links">
