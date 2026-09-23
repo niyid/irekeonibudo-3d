@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rendered in Motion: The Same Eight Duels, Actually Moving</title>
+
+<!-- SEO -->
+<meta name="description" content="Part VIII: the twenty duel screenshots from Part VII replaced with eight short video clips — one per canonical encounter, 3 seconds each, wind-up/strike/settle choreography with a real forward lunge, not just a posed still. Built and pixel-verified in a 1-core, no-GPU sandbox; the giant-scale attacks read clearly, the human-scale ones are subtler, and that gap is reported here rather than hidden.">
+<meta name="author" content="niyid">
+<meta name="keywords" content="Yoruba literature, D.O. Fagunwa, Unity, Blender, C#, Android, video, low-poly, animation, Techducat">
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rendered in Motion: The Same Eight Duels, Actually Moving">
+<meta property="og:description" content="Part VIII of the Fagunwa RPG series — eight duel clips, one per canonical encounter, replacing the static screenshots from Part VII with real wind-up/strike/settle motion and a forward lunge.">
+<meta property="og:url" content="https://niyid.github.io/irekeonibudo-3d/fagunwa-rpgs-article-part8.html">
+<meta property="og:site_name" content="Techducat">
+<meta property="article:author" content="https://github.com/niyid">
+
+<!-- Twitter/X Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rendered in Motion: The Same Eight Duels, Actually Moving">
+<meta name="twitter:description" content="Eight 3-second duel clips, one per canonical encounter — wind-up, strike, settle, and a real forward lunge. No burned-in captions yet, and the lunge reads a lot more clearly on the giants than on the human-scale opponents.">
+
+<!-- Canonical -->
+<link rel="canonical" href="https://niyid.github.io/irekeonibudo-3d/fagunwa-rpgs-article-part8.html">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg:           #080907;
+    --surface:      #0d100c;
+    --panel:        #12160f;
+    --border:       #22271d;
+    --border-hi:    #3a4230;
+    --gold:         #d9a441;
+    --gold-dim:     rgba(217,164,65,0.14);
+    --sea:          #2f7a82;
+    --sea-dim:      rgba(47,122,130,0.14);
+    --forest:       #4a8f63;
+    --forest-dim:   rgba(74,143,99,0.14);
+    --red:          #b3402b;
+    --red-dim:      rgba(179,64,43,0.14);
+    --violet:       #8a76c9;
+    --text:         #e9e4d6;
+    --muted:        #7c8577;
+    --muted-hi:     #b3ae9c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(217,164,65,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(217,164,65,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 28px 96px;
+  }
+
+  .hero { padding: 80px 0 64px; border-bottom: 1px solid var(--border); margin-bottom: 64px; position: relative; }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 28px;
+  }
+  .hero-eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--gold); }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif; font-weight: 900; font-size: 52px; line-height: 1.08;
+    letter-spacing: -0.01em; margin-bottom: 28px;
+  }
+  .hero h1 .italic { font-style: italic; font-weight: 700; }
+  .hero h1 .accent { color: var(--gold); }
+  .hero h1 .sea-accent { color: var(--sea); }
+
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+  .hero-meta .sep { margin: 0 12px; color: var(--border-hi); }
+
+  .hero-lead { font-size: 18px; color: var(--muted-hi); max-width: 700px; }
+  .hero-lead code { font-family: 'IBM Plex Mono', monospace; font-size: 0.85em; background: var(--panel); padding: 2px 6px; border-radius: 4px; color: var(--gold); }
+
+  section { margin-bottom: 56px; }
+  .section-kicker {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-kicker.sea { color: var(--sea); }
+  .section-kicker.forest { color: var(--forest); }
+  .section-kicker::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  h2 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 30px; margin-bottom: 18px; line-height: 1.25; }
+  h3 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 21px; margin: 36px 0 14px; color: var(--muted-hi); }
+
+  p { margin-bottom: 16px; color: var(--text); }
+  p code, li code { font-family: 'IBM Plex Mono', monospace; font-size: 0.87em; background: var(--panel); padding: 2px 6px; border-radius: 4px; color: var(--gold); border: 1px solid var(--border); }
+
+  .callout { border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; margin: 24px 0; display: flex; gap: 16px; }
+  .callout-icon { font-size: 20px; line-height: 1.4; }
+  .callout-body strong { display: block; margin-bottom: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); }
+  .callout-body p { font-size: 14px; color: var(--muted-hi); margin: 0; }
+  .callout-info { background: var(--sea-dim); border-color: rgba(47,122,130,0.35); }
+  .callout-info .callout-body strong { color: var(--sea); }
+  .callout-warn { background: var(--red-dim); border-color: rgba(179,64,43,0.35); }
+  .callout-warn .callout-body strong { color: #e2857a; }
+  .callout-good { background: var(--forest-dim); border-color: rgba(74,143,99,0.35); }
+  .callout-good .callout-body strong { color: var(--forest); }
+
+  .compare-cards { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 24px 0; }
+  .compare-header { display: grid; grid-template-columns: 100px 1fr 1fr; background: var(--panel); }
+  .compare-header-cell { padding: 12px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .compare-row { display: grid; grid-template-columns: 100px 1fr 1fr; border-top: 1px solid var(--border); }
+  .compare-cell { padding: 16px; font-size: 14px; color: var(--muted-hi); }
+  .compare-cell.dim-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); display: flex; align-items: center; }
+  .compare-cell strong { color: var(--text); }
+  @media (max-width: 600px) {
+    .compare-header, .compare-row { grid-template-columns: 1fr; }
+    .compare-cell.dim-label { padding-bottom: 4px; }
+  }
+
+  .shot { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); margin: 28px 0; position: relative; }
+  .shot img, .shot video { width: 100%; display: block; background: #05130f; }
+  .shot-tag {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    background: rgba(8,9,7,0.82); border: 1px solid var(--border-hi); border-radius: 5px; padding: 5px 10px;
+  }
+  .shot-tag.swift  { color: #7fc296; border-color: rgba(127,194,150,0.4); }
+  .shot-tag.brute  { color: #d97a63; border-color: rgba(217,122,99,0.4); }
+  .shot-tag.titan  { color: var(--gold); border-color: rgba(217,164,65,0.4); }
+  .shot-tag.boss   { color: #e2635a; border-color: rgba(226,99,90,0.4); }
+  .shot-tag.guide  { color: #a8c8e8; border-color: rgba(168,200,232,0.4); }
+  .shot-tag.player { color: var(--muted-hi); border-color: var(--border-hi); }
+  .shot-caption { padding: 16px 20px; border-top: 1px solid var(--border); }
+  .shot-caption .cap-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; display: block; }
+  .shot-caption p { font-size: 14px; margin: 0; color: var(--muted-hi); }
+
+  .shot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0; }
+  .shot-grid .shot { margin: 0; }
+  .shot-grid .shot-caption { padding: 12px 16px; }
+  .shot-grid .shot-caption p { font-size: 12.5px; }
+  @media (max-width: 600px) { .shot-grid { grid-template-columns: 1fr; } }
+
+  code { font-family: 'IBM Plex Mono', monospace; }
+
+  .film-strip { display: flex; align-items: center; gap: 12px; margin: 40px 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .film-strip::before, .film-strip::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .stat-strip { display: flex; flex-wrap: wrap; gap: 16px; margin: 28px 0; }
+  .stat-box { flex: 1; min-width: 140px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 6px; }
+  .stat-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+  .hero-image { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 32px; }
+  .hero-image img { width: 100%; display: block; }
+
+  .article-footer { border-top: 1px solid var(--border); padding-top: 40px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; }
+  .footer-left p { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.05em; margin: 0 0 6px; }
+  .footer-links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .footer-link {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--gold-dim); border: 1px solid rgba(217,164,65,0.3);
+    border-radius: 6px; padding: 10px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--gold);
+    text-decoration: none; letter-spacing: 0.08em; transition: background 0.2s;
+  }
+  .footer-link:hover { background: rgba(217,164,65,0.22); }
+
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .hero { animation: fadeSlideUp 0.7s ease both; }
+  section { animation: fadeSlideUp 0.6s ease both; }
+
+  @media (max-width: 600px) {
+    .container { padding: 0 16px 64px; }
+    .hero { padding: 48px 0 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ═══ HERO ═══ -->
+  <header class="hero">
+    <div class="hero-eyebrow">Part VIII · Screenshots Become Clips</div>
+
+    <div class="hero-image">
+      <img src="fagunwa3.png" alt="Header image for the Fagunwa RPG series, Part VIII">
+    </div>
+
+    <h1>
+      Rendered <span class="italic" style="color:#7fc296;">in Motion:</span><br>
+      The Same Eight Duels,<br>
+      <span class="accent">Actually Moving</span>
+    </h1>
+
+    <div class="hero-meta">
+      <span>📅 September 2026</span>
+      <span class="sep">·</span>
+      <span>🔗 github.com/niyid/ogbojuode-3d · irekeonibudo-3d</span>
+      <span class="sep">·</span>
+      <span>🎬 8 clips, 3s each, 1280×720</span>
+      <span class="sep">·</span>
+      <span>⏱ 5 min read</span>
+    </div>
+
+    <p class="hero-lead">
+      Part VII's twenty screenshots proved every duel could be staged and held still. They couldn't show
+      whether any of it moved. This entry replaces those stills with eight short clips — one per canonical
+      encounter, four per kingdom — each a real wind-up, strike, and settle, with the attacker actually
+      stepping toward their opponent rather than just swinging an arm bone in place. The first cut of this
+      batch didn't do that: the pose data was changing frame to frame, confirmed by printing the bone
+      rotations directly, but at the wide framing used here it read as motionless to the eye. That version
+      was caught with a pixel diff before it went out, not after, and is not what's linked below.
+    </p>
+  </header>
+
+  <!-- ═══ SECTION: WHY VIDEO ═══ -->
+  <section>
+    <div class="section-kicker">Why Move to Video</div>
+    <h2>A Held Pose Isn't a Fight</h2>
+    <p>
+      Every screenshot in Part VII shows a player and a creature squared off, sometimes mid-lunge, but always
+      a single frozen instant chosen by hand. That's enough to confirm a model exists and roughly what it
+      looks like. It's not enough to confirm the encounter plays as a fight rather than a diorama. These eight
+      clips exist to answer that second question: <code>scene_lib.py</code> gained a <code>beat_factor</code>
+      curve that replays each character's existing static combat pose as wind-up (0.7×) → strike overshoot
+      (1.4×) → settle (1.0×), and <code>characters.py</code> gained an actual position offset — the attacker's
+      armature translates toward its opponent during the strike and the defender steps back on the recoil —
+      layered on top of that pose curve, alternating between the two fighters four times per clip.
+    </p>
+    <div class="callout callout-info">
+      <span class="callout-icon">📏</span>
+      <div class="callout-body">
+        <strong>Verified with a pixel diff, not just a render log</strong>
+        <p>Every clip below was checked with <code>ffprobe</code> for real codec, resolution, and frame count,
+        then had frames pulled out with ffmpeg and compared directly (<code>PIL.ImageChops.difference</code>)
+        between the start of the clip and its attack peak. That's how a first version — where the pose data
+        was genuinely changing but too subtly to read at this camera distance — got caught and reworked
+        before being included here, instead of after.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION: KNOWN LIMITATION ═══ -->
+  <section>
+    <div class="section-kicker">Reported, Not Hidden</div>
+    <h2>The Lunge Reads Better on Giants Than on Equals</h2>
+    <p>
+      The forward-lunge distance is <code>lunge_frac × character_scale</code> — a fixed fraction of however
+      big that character's model is. Against the four towering opponents (Àgbàkò, Ọba Ẹyẹ, Ejá Jagunjagun,
+      Arogidigba — all 3.6–4.8× scale), that produces an unmistakable charge: the pixel difference between a
+      clip's opening frame and its strike peak roughly doubled once the lunge was added, and it's visible on a
+      normal watch, not just in a diff. Against the four closer-to-human opponents (Erú, Ìjàmbá, Ejo Fifo,
+      Ológbò Ìjàkadì — 2.0–2.6× scale), the same formula produces a smaller absolute step, which is real and
+      shows up under a pixel diff but is subtler to the eye at this wide establishing-shot distance. Scaling
+      the lunge against the gap between the two fighters instead of against character size alone would even
+      this out; that change is noted in the tooling but not yet made or re-rendered.
+    </p>
+    <div class="callout callout-warn">
+      <span class="callout-icon">🎙️</span>
+      <div class="callout-body">
+        <strong>No burned-in captions on these, unlike the screenshots</strong>
+        <p>Every PNG in Part VII carries a title and description bar burned into the frame by the capture
+        tool itself. These clips don't have that yet — the still-image captioner (<code>caption_catalog.py</code>)
+        exists, but its video counterpart wasn't built for this batch. The title under each clip below is
+        added here in the article, not baked into the <code>.mp4</code>.</p>
+      </div>
+    </div>
+    <div class="callout callout-warn">
+      <span class="callout-icon">🐟</span>
+      <div class="callout-body">
+        <strong>Ejá Jagunjagun still isn't the fish-tailed guard</strong>
+        <p>This entry only added motion to the existing character rigs — it didn't touch which model represents
+        which creature. Part VII's open issue carries over unchanged: Ejá Jagunjagun renders as a clawed
+        teal humanoid with an unattached dagger shape nearby, not Fagunwa's fish-tailed sentinel. It attacks
+        correctly now; it's still the wrong silhouette while doing it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION: HOW THESE WERE MADE ═══ -->
+  <section>
+    <div class="section-kicker">Render Notes</div>
+    <h2>Built on a Single CPU Core, No GPU</h2>
+    <p>
+      These eight clips were rendered in a sandboxed container with one CPU core and no GPU, which is why
+      they're 3 seconds at 24fps (72 frames) rather than longer — measured at roughly 5.8 seconds per frame
+      at 1280×720 with the forest or river environment populated, a full-length cut would have taken
+      considerably longer than was practical there. On a machine with an actual GPU, the same
+      <code>batch_ogbojuode_clips.py</code> / <code>batch_irekeonibudo_clips.py</code> scripts run unmodified
+      and can be pushed to longer durations and higher sample counts without needing the resumable,
+      frame-checkpointed driver (<code>render_all_clips.py</code>) that made an 8-clip batch survive a sandbox
+      that kills background processes between commands.
+    </p>
+  </section>
+
+  <!-- ═══ SECTION: IREKE GALLERY ═══ -->
+  <section>
+    <div class="section-kicker sea">Ìjọba Omi — The Undersea Kingdom</div>
+    <h2>Ìrèké Oníbùdó: Four Duels, Now Moving</h2>
+    <p>
+      Same four encounters as Part VII, same riverbank staging — pale tunic, sword at the hip — but each duel
+      is now a 3-second exchange: Ireke or the creature winds up, lunges in, and settles, four times per clip,
+      alternating who's attacking.
+    </p>
+
+    <h3>Duel 1 · vs. Ejo Fifo</h3>
+    <div class="shot">
+      <span class="shot-tag swift">Fast · Ejo Fifo</span>
+      <video controls muted loop playsinline preload="metadata" poster="posters/ireke_clip_ireke_vs_ejofifo.jpg">
+        <source src="clips/ireke_clip_ireke_vs_ejofifo.mp4" type="video/mp4">
+      </video>
+      <div class="shot-caption">
+        <span class="cap-title">ireke_clip_ireke_vs_ejofifo.mp4</span>
+        <p>The closer-to-human size pairing here means the lunge is the subtler end of the range — present in
+        a frame diff, harder to catch on a casual watch. Worth another pass if this one needs to read as
+        clearly as the boss fights below.</p>
+      </div>
+    </div>
+
+    <h3>Duel 2 · vs. Ológbò Ìjàkadì</h3>
+    <div class="shot">
+      <span class="shot-tag brute">Slow · Ológbò Ìjàkadì</span>
+      <video controls muted loop playsinline preload="metadata" poster="posters/ireke_clip_ireke_vs_ologbo.jpg">
+        <source src="clips/ireke_clip_ireke_vs_ologbo.mp4" type="video/mp4">
+      </video>
+      <div class="shot-caption">
+        <span class="cap-title">ireke_clip_ireke_vs_ologbo.mp4</span>
+        <p>Same modest-lunge caveat as Ejo Fifo above — Ológbò Ìjàkadì is close enough in scale to Ireke that
+        the forward step is real but not dramatic.</p>
+      </div>
+    </div>
+
+    <h3>Duel 3 · vs. Ejá Jagunjagun</h3>
+    <div class="shot">
+      <span class="shot-tag titan">Guard · Ejá Jagunjagun</span>
+      <video controls muted loop playsinline preload="metadata" poster="posters/ireke_clip_ireke_vs_ejajagun.jpg">
+        <source src="clips/ireke_clip_ireke_vs_ejajagun.mp4" type="video/mp4">
+      </video>
+      <div class="shot-caption">
+        <span class="cap-title">ireke_clip_ireke_vs_ejajagun.mp4</span>
+        <p>At 4.8× scale this is one of the two clearest charges in the set — the creature closes real ground
+        on its strike beat. Still the wrong creature model, per the callout above, just an unmistakably
+        moving wrong creature model now.</p>
+      </div>
+    </div>
+
+    <h3>Duel 4 · Boss — vs. Arogidigba</h3>
+    <div class="shot">
+      <span class="shot-tag boss">Boss · Arogidigba</span>
+      <video controls muted loop playsinline preload="metadata" poster="posters/ireke_clip_ireke_vs_arogidigba.jpg">
+        <source src="clips/ireke_clip_ireke_vs_arogidigba.mp4" type="video/mp4">
+      </video>
+      <div class="shot-caption">
+        <span class="cap-title">ireke_clip_ireke_vs_arogidigba.mp4</span>
+        <p>3.6× scale puts this in the clearly-visible range — the golden-crowned head and white-to-teal tail
+        stay legible through the lunge rather than just swinging in place.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION: OGBO GALLERY ═══ -->
+  <section>
+    <div class="section-kicker forest">Igbó Ìrèké — The Forest</div>
+    <h2>Ogboju Ode: Four Duels, Now Moving</h2>
+    <p>
+      Same forest staging as Part VII — mushroom rings, olive-and-brown palette — with the same wind-up/
+      strike/settle exchange structure layered on top of each duel's existing camera framing.
+    </p>
+
+    <h3>Duel 1 · vs. Erú</h3>
+    <div class="shot">
+      <span class="shot-tag swift">Fast · Erú</span>
+      <video controls muted loop playsinline preload="metadata" poster="posters/ogbo_clip_akara_vs_eru.jpg">
+        <source src="clips/ogbo_clip_akara_vs_eru.mp4" type="video/mp4">
+      </video>
+      <div class="shot-caption">
+        <span class="cap-title">ogbo_clip_akara_vs_eru.mp4</span>
+        <p>Erú is close to Akara-Ogun's own scale (2.0×), so this sits with Ejo Fifo and Ológbò Ìjàkadì in the
+        subtler half of the set — real motion, not a dramatic charge.</p>
+      </div>
+    </div>
+
+    <h3>Duel 2 · vs. Ìjàmbá</h3>
+    <div class="shot">
+      <span class="shot-tag brute">Slow · Ìjàmbá</span>
+      <video controls muted loop playsinline preload="metadata" poster="posters/ogbo_clip_akara_vs_ijamba.jpg">
+        <source src="clips/ogbo_clip_akara_vs_ijamba.mp4" type="video/mp4">
+      </video>
+      <div class="shot-caption">
+        <span class="cap-title">ogbo_clip_akara_vs_ijamba.mp4</span>
+        <p>2.6× scale, so a slightly larger step than Erú's but still in the same subtler range as the other
+        near-human-sized opponents.</p>
+      </div>
+    </div>
+
+    <h3>Duel 3 · vs. Àgbàkò</h3>
+    <div class="shot">
+      <span class="shot-tag titan">Guard · Àgbàkò</span>
+      <video controls muted loop playsinline preload="metadata" poster="posters/ogbo_clip_akara_vs_agbako.jpg">
+        <source src="clips/ogbo_clip_akara_vs_agbako.mp4" type="video/mp4">
+      </video>
+      <div class="shot-caption">
+        <span class="cap-title">ogbo_clip_akara_vs_agbako.mp4</span>
+        <p>This is the clip that caught the original bug — the first render's arm-only motion was real but
+        invisible at this framing. With the lunge added, Àgbàkò's 4.5× scale makes this one of the two most
+        dramatic charges in the set: the strike-peak frame nearly fills the shot.</p>
+      </div>
+    </div>
+
+    <h3>Duel 4 · Boss — vs. Ọba Ẹyẹ (the Ostrich-King)</h3>
+    <div class="shot">
+      <span class="shot-tag boss">Boss · Ọba Ẹyẹ</span>
+      <video controls muted loop playsinline preload="metadata" poster="posters/ogbo_clip_akara_vs_ostrichking.jpg">
+        <source src="clips/ogbo_clip_akara_vs_ostrichking.mp4" type="video/mp4">
+      </video>
+      <div class="shot-caption">
+        <span class="cap-title">ogbo_clip_akara_vs_ostrichking.mp4</span>
+        <p>Also 4.5× scale — the crowned head and spread wings stay legible through a clearly-visible lunge,
+        matching Àgbàkò and the two undersea giants in the dramatic half of the set.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION: STATS ═══ -->
+  <section>
+    <div class="section-kicker">Tally</div>
+    <h2>What Eight Duel Clips Actually Confirm</h2>
+    <div class="stat-strip">
+      <div class="stat-box"><div class="stat-num">8</div><div class="stat-label">clips, one per canonical encounter</div></div>
+      <div class="stat-box"><div class="stat-num">4</div><div class="stat-label">alternating attack beats per clip</div></div>
+      <div class="stat-box"><div class="stat-num">4</div><div class="stat-label">of 8 with a clearly-visible lunge</div></div>
+      <div class="stat-box"><div class="stat-num">1</div><div class="stat-label">creature model issue still open, unchanged from Part VII</div></div>
+    </div>
+    <p>
+      The giant-scale half of the roster (Àgbàkò, Ọba Ẹyẹ, Ejá Jagunjagun, Arogidigba) now reads as an actual
+      charge; the human-scale half (Erú, Ìjàmbá, Ejo Fifo, Ológbò Ìjàkadì) has the same underlying motion but
+      it's easy to miss on a casual watch. Both halves are real, verified motion — the difference is legibility
+      at this camera distance, not whether the code ran.
+    </p>
+  </section>
+
+  <!-- ═══ CONCLUSION ═══ -->
+  <section>
+    <div class="section-kicker">Conclusion</div>
+    <h2>Motion Confirmed, Evenness Still Owed</h2>
+    <p>
+      Part VII asked whether a screenshot could stand in for a fight and answered no — a still only proves
+      staging. This entry proves the encounters can actually play out: pose curves alternating between two
+      fighters, a real forward lunge, checked frame-by-frame rather than trusted from a render log. What it
+      doesn't yet do is make that motion equally legible across all eight matchups, or burn a caption into the
+      frame the way the screenshots do, or touch Ejá Jagunjagun's still-wrong silhouette. Three open items,
+      each with a known fix noted above rather than left vague, carried into whatever comes next.
+    </p>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="article-footer">
+    <div class="footer-left">
+      <p>Eight duel clips, four per kingdom, meant for irekeonibudo-3d/clips/ (posters/ for the thumbnails) — every file checked with ffprobe and a pixel diff, not just a render log.</p>
+      <p>github.com/niyid/ogbojuode-3d · github.com/niyid/irekeonibudo-3d · github.com/niyid/irekeonibudo · github.com/niyid/ogbojuode</p>
+    </div>
+    <div class="footer-links">
+      <a class="footer-link" href="https://niyid.github.io/irekeonibudo/fagunwa-rpgs-article.html" target="_blank">← Part I: Water and Wood</a>
+      <a class="footer-link" href="https://niyid.github.io/ogbojuode/fagunwa-rpgs-article-part2.html" target="_blank">← Part II: Redrawing the Forest</a>
+      <a class="footer-link" href="https://niyid.github.io/ogbojuode/fagunwa-rpgs-article-part3.html" target="_blank">← Part III: New Bones, Old Roots</a>
+      <a class="footer-link" href="https://niyid.github.io/ogbojuode-3d/fagunwa-rpgs-article-part4.html" target="_blank">← Part IV: Flesh on the Bones</a>
+      <a class="footer-link" href="https://niyid.github.io/irekeonibudo-3d/fagunwa-rpgs-article-part5.html" target="_blank">← Part V: Same Skeleton, Deeper Water</a>
+      <a class="footer-link" href="https://niyid.github.io/ogbojuode-3d/fagunwa-rpgs-article-part6.html" target="_blank">← Part VI: Marked, Then Made</a>
+      <a class="footer-link" href="https://niyid.github.io/irekeonibudo-3d/fagunwa-rpgs-article-part7.html" target="_blank">← Part VII: Rendered, Not Described</a>
+      <a class="footer-link" href="https://github.com/niyid/ogbojuode-3d" target="_blank">🎲 ogbojuode-3d →</a>
+      <a class="footer-link" href="https://github.com/niyid/irekeonibudo-3d" target="_blank">🌊 irekeonibudo-3d →</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
