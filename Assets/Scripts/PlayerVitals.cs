@@ -19,9 +19,12 @@ public class PlayerVitals : MonoBehaviour, IDamageable
 
     public List<Charm> equippedCharms = new List<Charm>();
 
+    private Vector3 spawnPoint;
+
     void Awake()
     {
         currentHealth = maxHealth;
+        spawnPoint = transform.position;
     }
 
     private bool isDefeated = false;
@@ -50,8 +53,16 @@ public class PlayerVitals : MonoBehaviour, IDamageable
 
     private void HandleDefeat()
     {
-        Debug.Log("The traveler has fallen. Returning to the hub village.");
-        // Hook your respawn-at-hub / game-over flow here.
+        Debug.Log("The hunter has fallen. Returning to the hub village.");
+
+        // A CharacterController overrides direct moves unless disabled first.
+        CharacterController cc = GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        transform.position = spawnPoint;
+        if (cc != null) cc.enabled = true;
+
+        currentHealth = maxHealth;
+        isDefeated = false;
     }
 
     // Call this once your respawn-at-hub flow repositions the player, so

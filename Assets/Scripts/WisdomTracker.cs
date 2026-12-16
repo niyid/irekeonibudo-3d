@@ -42,6 +42,7 @@ public class WisdomTracker : MonoBehaviour
     public void AddWisdom(int amount)
     {
         currentWisdom += amount;
+        Save();
         Debug.Log($"Wisdom carried: {currentWisdom}");
     }
 

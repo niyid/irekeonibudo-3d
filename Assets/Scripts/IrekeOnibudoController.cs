@@ -61,6 +61,7 @@ public class IrekeOnibudoController : MonoBehaviour
         if (controller.isGrounded)
         {
             velocity = inputDir * moveSpeed;
+            velocity.y = -2f; // keeps isGrounded from flickering
             if (inputDir.sqrMagnitude > 0.001f)
             {
                 Quaternion targetRot = Quaternion.LookRotation(inputDir);
@@ -74,10 +75,13 @@ public class IrekeOnibudoController : MonoBehaviour
 
     private void HandleCombatInput()
     {
-        if (Input.GetMouseButtonDown(0) && !isAttacking)
+        // On phones every touch reads as a mouse click, so the joystick would attack.
+        bool mouse = !Application.isMobilePlatform;
+
+        if (mouse && Input.GetMouseButtonDown(0) && !isAttacking)
             StartCoroutine(SwingBlade());
 
-        if (Input.GetMouseButtonDown(1) && Time.time >= nextThrowTime)
+        if (mouse && Input.GetMouseButtonDown(1) && Time.time >= nextThrowTime)
             ThrowSpear();
 
         if (Input.GetKeyDown(KeyCode.E) && Time.time >= nextEgbeTime)
@@ -90,9 +94,9 @@ public class IrekeOnibudoController : MonoBehaviour
         yield return new WaitForSeconds(0.25f);
 
         RaycastHit hit;
-        if (Physics.Raycast(transform.position + Vector3.up, transform.forward, out hit, meleeRange))
+        if (Physics.SphereCast(transform.position + Vector3.up, 0.5f, transform.forward, out hit, meleeRange))
         {
-            IDamageable target = hit.collider.GetComponent<IDamageable>();
+            IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
             if (target != null) target.TakeDamage(meleeDamage);
         }
 
@@ -130,6 +134,13 @@ public class IrekeOnibudoController : MonoBehaviour
         if (egbeSmokeFX != null) Instantiate(egbeSmokeFX, transform.position, Quaternion.identity);
 
         Vector3 destination = transform.position + transform.forward * egbeDistance;
+
+        // Stop short of obstacles instead of teleporting through them.
+        if (Physics.Raycast(transform.position + Vector3.up, transform.forward, out RaycastHit wall,
+                egbeDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            destination = transform.position + transform.forward * Mathf.Max(0f, wall.distance - 0.5f);
+        }
         controller.enabled = false;
         transform.position = destination;
         controller.enabled = true;

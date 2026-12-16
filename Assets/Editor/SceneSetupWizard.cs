@@ -21,6 +21,12 @@ public static class SceneSetupWizard
     {
         EnsureTags();
 
+        if (GameObject.Find("Ijoba_Omi_World") != null)
+        {
+            Debug.LogError("World already built in this scene. Use a new scene to rebuild.");
+            return;
+        }
+
         GameObject root = new GameObject("Ijoba_Omi_World");
 
         BuildUnderseaKingdom(root.transform);
@@ -151,8 +157,8 @@ public static class SceneSetupWizard
         GameObject seabed = GameObject.CreatePrimitive(PrimitiveType.Plane);
         seabed.name = "Seabed_Floor";
         seabed.transform.parent = kingdom.transform;
-        seabed.transform.position = new Vector3(0f, -1f, 40f);
-        seabed.transform.localScale = new Vector3(12f, 1f, 8f);
+        seabed.transform.position = new Vector3(0f, -0.25f, 50f);
+        seabed.transform.localScale = new Vector3(12f, 1f, 10f);
         SetColor(seabed, new Color(0.1f, 0.15f, 0.2f));
 
         for (int i = 0; i < 20; i++)
@@ -490,7 +496,13 @@ public static class SceneSetupWizard
         // CreatureAI's contact-damage check relies on the player hitting a
         // collider; the primitive fallback has one built in, but imported
         // FBX models normally don't, so add one when it's missing.
-        if (go.GetComponent<Collider>() == null) go.AddComponent<BoxCollider>();
+        if (go.GetComponent<Collider>() == null)
+        {
+            // The default unit box sits too low for the player's attacks to reach.
+            BoxCollider hitBox = go.AddComponent<BoxCollider>();
+            hitBox.center = new Vector3(0f, 1f, 0f);
+            hitBox.size = new Vector3(1f, 2f, 1f);
+        }
 
         CreatureAI ai = go.AddComponent<CreatureAI>();
         CreatureAI.ApplyPreset(ai, statPreset); // reuses ogbojuode's stat presets by role (fast/slow/tank)
@@ -705,9 +717,10 @@ public static class SceneSetupWizard
         Camera cam = Camera.main;
         if (cam != null)
         {
-            cam.transform.SetParent(playerTransform);
-            cam.transform.localPosition = new Vector3(0f, 6f, -8f);
-            cam.transform.localRotation = Quaternion.Euler(20f, 0f, 0f);
+            FollowCamera follow = cam.gameObject.AddComponent<FollowCamera>();
+            follow.target = playerTransform;
+            cam.transform.position = playerTransform.position + follow.offset;
+            cam.transform.rotation = Quaternion.Euler(20f, 0f, 0f);
         }
 
         GameObject deepLight = new GameObject("Deep_Water_Light");

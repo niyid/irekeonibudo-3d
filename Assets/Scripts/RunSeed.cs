@@ -29,7 +29,10 @@ public static class RunSeed
     public static System.Random NewRandom(string streamName)
     {
         if (!initialized) Initialize();
-        int combined = Value ^ streamName.GetHashCode();
+        // FNV-1a: string.GetHashCode() is not guaranteed stable across runtimes.
+        uint hash = 2166136261;
+        foreach (char ch in streamName) hash = unchecked((hash ^ ch) * 16777619);
+        int combined = Value ^ unchecked((int)hash);
         return new System.Random(combined);
     }
 }

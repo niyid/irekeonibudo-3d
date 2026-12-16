@@ -24,7 +24,7 @@ public class ThrownSpear : MonoBehaviour
         if (hasHit) return;
         if (thrower != null && other.transform.IsChildOf(thrower.transform)) return;
 
-        IDamageable target = other.GetComponent<IDamageable>();
+        IDamageable target = other.GetComponentInParent<IDamageable>();
         if (target != null)
         {
             hasHit = true;
